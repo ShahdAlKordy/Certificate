@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Certificate Issuance Studio — منصة إصدار الشهادات</title>
+
+  <!-- Luxury English & Arabic Web Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Studio Styles -->
+  <link rel="stylesheet" href="assets/styles.css">
+
+  <!-- PDF, ZIP, Excel Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+
+  <!-- Local Modules (zero CORS issues even via file:///) -->
+  <script src="assets/default-logo.js" defer></script>
+  <script src="assets/certificate-renderer.js" defer></script>
+  <script src="assets/storage.js" defer></script>
+  <script src="assets/i18n.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+
+  <!-- Hidden reusable file inputs -->
+  <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+  <input type="file" id="bulkFileInput" accept=".xlsx,.xls,.csv,.txt" hidden>
+  <input type="file" id="importBackupInput" accept="application/json,.json" hidden>
+  <datalist id="programsDatalist"></datalist>
+
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SK</div>
+      <div class="brand-text">
+        <div class="brand-title">Premium Certificate Issuance Studio</div>
+        <div class="brand-sub" data-i18n="brandSub">منصة إصدار شهادات البرمجة والذكاء الاصطناعي</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Main Navigation">
+      <button type="button" class="nav-tab active" data-view="studio">
+        <span>✦</span> <span data-i18n="navStudio">الاستوديو</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="bulk">
+        <span>⊞</span> <span data-i18n="navBulk">الإصدار الجماعي</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="dashboard">
+        <span>◫</span> <span data-i18n="navDashboard">لوحة التحكم</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="verify">
+        <span>✓</span> <span data-i18n="navVerify">التحقق</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="settings">
+        <span>⚙</span> <span data-i18n="navSettings">الإعدادات</span>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="btnLangToggle" class="lang-btn">EN</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+
+    <!-- ================= VIEW 1: STUDIO (SINGLE + LIVE PREVIEW + EDITOR) ================= -->
+    <section id="view-studio" class="view active">
+      <div class="studio-layout">
+
+        <!-- Sidebar Control Panel -->
+        <aside class="studio-sidebar">
+          <div class="sidebar-tabs">
+            <button type="button" class="sidebar-tab active" data-stab="data" data-i18n="tabData">البيانات</button>
+            <button type="button" class="sidebar-tab" data-stab="design" data-i18n="tabDesign">التصميم</button>
+            <button type="button" class="sidebar-tab" data-stab="brand" data-i18n="tabBrand">النصوص واللوجو</button>
+          </div>
+
+          <div class="sidebar-scroll">
+
+            <!-- TAB 1: SINGLE CERTIFICATE DATA -->
+            <div id="stab-data" class="sidebar-panel active">
+              <div class="section-label" data-i18n="secCertData">بيانات الشهادة الفردية</div>
+
+              <div class="field">
+                <label for="inStudentName" data-i18n="lblStudentName">اسم المتدرب الكامل (Student Full Name)</label>
+                <input type="text" id="inStudentName" class="input" data-i18n-ph="phStudentName" placeholder="مثال: أحمد محمد حسن أو Ahmed Mohamed">
+                <div class="sample-chips">
+                  <span style="font-size:10.5px;color:var(--muted);width:100%" data-i18n="lblPreviewSamples">اختبار سريع داخل المعاينة (لا يُحفظ في السجل):</span>
+                  <button type="button" class="chip" data-sample-name="أحمد محمد عبد الرحمن الكردي" data-sample-prog="Full-Stack Web Development & AI">عربي</button>
+                  <button type="button" class="chip" data-sample-name="Youssef Ibrahim El-Sayed" data-sample-prog="Python Programming & Machine Learning">English</button>
+                  <button type="button" class="chip" data-sample-name="محمد عبد الله عبد الرحمن إبراهيم محمد المنصوري" data-sample-prog="Applied Artificial Intelligence & Data Engineering Bootcamp">اسم طويل</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="inProgramName" data-i18n="lblProgramName">اسم البرنامج التدريبي (Training Program Name)</label>
+                <input type="text" id="inProgramName" class="input" list="programsDatalist" data-i18n-ph="phProgramName" placeholder="مثال: Full-Stack Web Development & AI">
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label for="inCertDate" data-i18n="lblDate">تاريخ الشهادة</label>
+                  <input type="date" id="inCertDate" class="input">
+                </div>
+                <div class="field">
+                  <label for="inCertId" data-i18n="lblCertId">رقم الشهادة الفريد</label>
+                  <div class="input-row">
+                    <input type="text" id="inCertId" class="input" dir="ltr" style="font-family:monospace;font-weight:700">
+                    <button type="button" id="btnRegenId" class="btn btn-outline btn-icon" title="Generate new unique ID">↻</button>
+                  </div>
+                </div>
+              </div>
+
+              <label class="toggle-row">
+                <span data-i18n="tglShowDate">إظهار التاريخ على الشهادة</span>
+                <input type="checkbox" id="cfgShowDate" checked>
+              </label>
+
+              <label class="toggle-row">
+                <span data-i18n="tglShowCertId">إظهار رقم الشهادة على الشهادة</span>
+                <input type="checkbox" id="cfgShowCertId" checked>
+              </label>
+            </div>
+
+            <!-- TAB 2: DESIGN EDITOR -->
+            <div id="stab-design" class="sidebar-panel">
+              <div class="section-label">
+                <span data-i18n="secTemplates">قوالب الأكاديمية الجاهزة</span>
+              </div>
+              <div id="templatesGallery" class="template-grid"></div>
+              <button type="button" id="btnSaveTemplate" class="btn btn-outline btn-sm btn-block" data-i18n="btnSaveTemplate">حفظ التصميم كقالب مخصص</button>
+
+              <div class="section-label" data-i18n="secFrame">الإطار الزخرفي والزوايا</div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cfgFrameStyle" data-i18n="lblFrameStyle">نوع الإطار الزخرفي</label>
+                  <select id="cfgFrameStyle" class="select">
+                    <option value="guilloche">Royal Guilloché</option>
+                    <option value="baroque">Classical Baroque</option>
+                    <option value="geometric">AI Tech Geometric</option>
+                    <option value="artdeco">Executive Art Deco</option>
+                    <option value="laurel">Pearl & Heritage</option>
+                    <option value="diplomatic">Diplomatic Hairline</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cfgCornerStyle" data-i18n="lblCornerStyle">زخارف الزوايا</label>
+                  <select id="cfgCornerStyle" class="select">
+                    <option value="filigree">Classical Filigree</option>
+                    <option value="rosette">Academy Rosette</option>
+                    <option value="diamond">Diamond Crest</option>
+                    <option value="bracket">Tech Bracket</option>
+                    <option value="rays">Art Deco Rays</option>
+                    <option value="none">Clean Mitered</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="field">
+                  <label data-i18n="lblBorderColor">لون الإطار الأساسي</label>
+                  <div class="color-field"><input type="color" id="cfgBorderColor"><span>#B38E42</span></div>
+                </div>
+                <div class="field">
+                  <label data-i18n="lblBorderSecondary">لون الإطار الثانوي</label>
+                  <div class="color-field"><input type="color" id="cfgBorderSecondary"><span>#0E2240</span></div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label><span data-i18n="lblBorderThickness">سمك خطوط الإطار</span> <span class="val-badge" id="valBorderThickness">1.00×</span></label>
+                <input type="range" id="cfgBorderThickness" class="range" min="0.6" max="1.6" step="0.05" value="1">
+              </div>
+
+              <label class="toggle-row" style="background:var(--gold-bg);border-color:var(--gold-soft)">
+                <span data-i18n="tglTransparentBg">خلفية شفافة (للطباعة على ورق ملون)</span>
+                <input type="checkbox" id="cfgTransparentBg" checked>
+              </label>
+              <label class="toggle-row">
+                <span data-i18n="tglWatermark">علامة مائية هندسية خفيفة</span>
+                <input type="checkbox" id="cfgShowWatermark">
+              </label>
+              <label class="toggle-row">
+                <span data-i18n="tglSeal">ختم ذهبي بارز (اختياري)</span>
+                <input type="checkbox" id="cfgShowSeal">
+              </label>
+
+              <div class="section-label" data-i18n="secColors">الألوان والهوية البصرية</div>
+              <div class="grid-2">
+                <div class="field"><label data-i18n="lblBgColor">خلفية الورقة</label><div class="color-field"><input type="color" id="cfgBgColor"><span></span></div></div>
+                <div class="field"><label data-i18n="lblTitleColor">لون العنوان</label><div class="color-field"><input type="color" id="cfgTitleColor"><span></span></div></div>
+                <div class="field"><label data-i18n="lblSubtitleColor">العنوان الفرعي</label><div class="color-field"><input type="color" id="cfgSubtitleColor"><span></span></div></div>
+                <div class="field"><label data-i18n="lblStudentColor">اسم المتدرب</label><div class="color-field"><input type="color" id="cfgStudentColor"><span></span></div></div>
+                <div class="field"><label data-i18n="lblProgramColor">اسم البرنامج</label><div class="color-field"><input type="color" id="cfgProgramColor"><span></span></div></div>
+                <div class="field"><label data-i18n="lblTextColor">النص الوصفي</label><div class="color-field"><input type="color" id="cfgTextColor"><span></span></div></div>
+                <div class="field"><label data-i18n="lblAccentColor">اللمسات والزخارف</label><div class="color-field"><input type="color" id="cfgAccentColor"><span></span></div></div>
+                <div class="field"><label data-i18n="lblInstructorColor">اسم المحاضر</label><div class="color-field"><input type="color" id="cfgInstructorColor"><span></span></div></div>
+              </div>
+
+              <div class="section-label">
+                <span data-i18n="secTypography">الخطوط وأحجام العناصر</span>
+                <button type="button" id="btnResetFontSizes" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:10.5px" data-i18n="btnResetFontSizes">استعادة الافتراضي</button>
+              </div>
+              <div class="field">
+                <label for="cfgFontPair" data-i18n="lblFontPair">توافق الخطوط</label>
+                <select id="cfgFontPair" class="select"></select>
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeTitle1">CERTIFICATE (العنوان الرئيسي)</span> <span class="val-badge" id="valSizeTitle1">36 pt</span></label>
+                <input type="range" id="cfgSizeTitle1" class="range" min="18" max="56" step="0.5" value="36">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeTitle2">OF COMPLETION (العنوان الفرعي)</span> <span class="val-badge" id="valSizeTitle2">13.5 pt</span></label>
+                <input type="range" id="cfgSizeTitle2" class="range" min="8" max="26" step="0.5" value="13.5">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeIntro">النص التمهيدي</span> <span class="val-badge" id="valSizeIntro">14 pt</span></label>
+                <input type="range" id="cfgSizeIntro" class="range" min="8" max="24" step="0.5" value="14">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeStudent">اسم المتدرب (الحد الأقصى التلقائي)</span> <span class="val-badge" id="valSizeStudent">33 pt</span></label>
+                <input type="range" id="cfgSizeStudent" class="range" min="16" max="56" step="0.5" value="33">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeProgIntro">مقدمة اسم البرنامج</span> <span class="val-badge" id="valSizeProgIntro">13 pt</span></label>
+                <input type="range" id="cfgSizeProgIntro" class="range" min="8" max="22" step="0.5" value="13">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeProgram">اسم البرنامج التدريبي</span> <span class="val-badge" id="valSizeProgram">18 pt</span></label>
+                <input type="range" id="cfgSizeProgram" class="range" min="10" max="34" step="0.5" value="18">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeDesc">النص الوصفي</span> <span class="val-badge" id="valSizeDesc">11.2 pt</span></label>
+                <input type="range" id="cfgSizeDesc" class="range" min="7" max="20" step="0.2" value="11.2">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeInstRole">SENIOR / INSTRUCTOR</span> <span class="val-badge" id="valSizeInstRole">8.4 pt</span></label>
+                <input type="range" id="cfgSizeInstRole" class="range" min="5" max="16" step="0.2" value="8.4">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeInstName">ENG. SHAHD AL KORDY</span> <span class="val-badge" id="valSizeInstName">13.5 pt</span></label>
+                <input type="range" id="cfgSizeInstName" class="range" min="8" max="24" step="0.5" value="13.5">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSizeMeta">التاريخ ورقم الشهادة</span> <span class="val-badge" id="valSizeMeta">8.2 pt</span></label>
+                <input type="range" id="cfgSizeMeta" class="range" min="5" max="14" step="0.2" value="8.2">
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblSpacingScale">المسافات بين العناصر</span> <span class="val-badge" id="valSpacingScale">100%</span></label>
+                <input type="range" id="cfgSpacingScale" class="range" min="0.82" max="1.15" step="0.01" value="1">
+              </div>
+            </div>
+
+            <!-- TAB 3: LOGO & TEXTS -->
+            <div id="stab-brand" class="sidebar-panel">
+              <div class="section-label" data-i18n="secLogo">اللوجو والتوقيع الشخصي</div>
+              <div class="logo-box">
+                <div class="logo-preview-wrap">
+                  <img id="logoPreviewImg" alt="Instructor Logo">
+                </div>
+                <div class="grid-2">
+                  <button type="button" id="btnUploadLogo" class="btn btn-primary btn-sm" data-i18n="btnUploadLogo">رفع لوجو جديد</button>
+                  <button type="button" id="btnResetLogo" class="btn btn-outline btn-sm" data-i18n="btnResetLogo">استعادة الأصل</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label><span data-i18n="lblLogoSize">حجم اللوجو (mm)</span> <span class="val-badge" id="valLogoSize">68 mm</span></label>
+                <input type="range" id="cfgLogoSize" class="range" min="32" max="106" step="1" value="68">
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cfgLogoPosition" data-i18n="lblLogoPos">موضع اللوجو</label>
+                  <select id="cfgLogoPosition" class="select">
+                    <option value="center">Center (تحت الاسم)</option>
+                    <option value="left">Left</option>
+                    <option value="right">Right</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cfgLogoTint" data-i18n="lblLogoTint">تلوين اللوجو</label>
+                  <select id="cfgLogoTint" class="select">
+                    <option value="original">Original Blue</option>
+                    <option value="navy">Deep Navy</option>
+                    <option value="gold">Antique Gold</option>
+                    <option value="black">Elegant Black</option>
+                    <option value="ivory">Ivory White</option>
+                    <option value="match">Match Instructor</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label><span data-i18n="lblLogoOffset">إزاحة عمودية للوجو (mm)</span> <span class="val-badge" id="valLogoOffsetY">0 mm</span></label>
+                <input type="range" id="cfgLogoOffsetY" class="range" min="-8" max="10" step="0.5" value="0">
+              </div>
+
+              <div class="section-label" data-i18n="secTexts">نصوص الشهادة القابلة للتعديل</div>
+              <div class="grid-2">
+                <div class="field"><label data-i18n="lblTitle1">العنوان (سطر 1)</label><input id="cfgTitleLine1" class="input" dir="ltr"></div>
+                <div class="field"><label data-i18n="lblTitle2">العنوان (سطر 2)</label><input id="cfgTitleLine2" class="input" dir="ltr"></div>
+              </div>
+              <div class="field">
+                <label data-i18n="lblIntroText">النص التمهيدي</label>
+                <input id="cfgIntroText" class="input" dir="auto">
+              </div>
+              <div class="field">
+                <label data-i18n="lblProgIntroText">مقدمة اسم البرنامج</label>
+                <input id="cfgProgramIntroText" class="input" dir="auto">
+              </div>
+              <div class="field">
+                <label data-i18n="lblDescText">النص الوصفي الرسمي</label>
+                <textarea id="cfgDescriptionText" class="textarea" dir="auto"></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="field"><label data-i18n="lblInst1">المسمى (سطر 1)</label><input id="cfgInstructor1" class="input" dir="ltr"></div>
+                <div class="field"><label data-i18n="lblInst2">المسمى (سطر 2)</label><input id="cfgInstructor2" class="input" dir="ltr"></div>
+              </div>
+              <div class="field">
+                <label data-i18n="lblInst3">اسم المحاضر (فوق اللوجو)</label>
+                <input id="cfgInstructor3" class="input" dir="ltr">
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Bottom Primary CTA -->
+          <div class="sidebar-footer">
+            <button type="button" id="btnGenerateCert" class="btn btn-gold btn-block" data-i18n="btnGenerate">
+              GENERATE CERTIFICATE — إصدار وحفظ
+            </button>
+            <div class="grid-3">
+              <button type="button" id="btnDownloadPdf" class="btn btn-primary btn-sm" data-i18n="btnDownloadPdf">PDF</button>
+              <button type="button" id="btnDownloadPng" class="btn btn-outline btn-sm" data-i18n="btnDownloadPng">PNG</button>
+              <button type="button" id="btnPrintCert" class="btn btn-outline btn-sm" data-i18n="btnPrint">طباعة</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Live Preview Stage -->
+        <div class="studio-stage">
+          <div class="stage-toolbar">
+            <div class="toolbar-group">
+              <span class="spec-pill">📐 <span data-i18n="specPill">A4 عمودي · أعلى 4سم · أسفل 2سم · يمين/يسار 1سم</span></span>
+              <button type="button" id="btnToggleTransparent" class="btn btn-gold btn-sm">خلفية شفافة ✓</button>
+              <div class="paper-swatches" title="محاكاة لون الورق في المعاينة فقط (لا يُصدَّر في الملف)">
+                <span style="font-size:10.5px;font-weight:700;color:var(--muted);padding:0 3px" data-i18n="lblPaperSim">لون ورق المعاينة:</span>
+                <button type="button" class="paper-swatch checker active" data-paper="checker" title="شفاف (Checkerboard)"></button>
+                <button type="button" class="paper-swatch" data-paper="#FFFFFF" style="background:#FFFFFF" title="ورق أبيض"></button>
+                <button type="button" class="paper-swatch" data-paper="#FAF2E1" style="background:#FAF2E1" title="ورق كريمي / عاجي"></button>
+                <button type="button" class="paper-swatch" data-paper="#E8F0FA" style="background:#E8F0FA" title="ورق أزرق فاتح"></button>
+                <button type="button" class="paper-swatch" data-paper="#F9ECEE" style="background:#F9ECEE" title="ورق وردي فاتح"></button>
+                <button type="button" class="paper-swatch" data-paper="#EBF4EE" style="background:#EBF4EE" title="ورق أخضر فاتح"></button>
+              </div>
+              <button type="button" id="btnToggleGuides" class="btn btn-outline btn-sm">
+                ⊞ <span data-i18n="btnGuides">إظهار حدود الهوامش</span>
+              </button>
+            </div>
+            <div class="toolbar-group">
+              <label style="font-size:12px;font-weight:700;color:var(--muted)" data-i18n="lblQuality">الدقة</label>
+              <select id="stageQuality" class="select" style="width:auto;padding:5px 8px;font-size:12px">
+                <option value="200">200 DPI (Print Fast)</option>
+                <option value="300">300 DPI (Master PNG)</option>
+              </select>
+              <select id="stageZoom" class="select" style="width:auto;padding:5px 8px;font-size:12px">
+                <option value="fit">Fit</option>
+                <option value="0.75">75%</option>
+                <option value="1" selected>100%</option>
+                <option value="1.2">120%</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="canvasViewport" class="canvas-viewport">
+            <div class="canvas-frame">
+              <canvas id="previewCanvas" width="1190" height="1683"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: BULK EXCEL ISSUANCE ================= -->
+    <section id="view-bulk" class="view">
+      <div class="page-wrap">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="bulkTitle">الإصدار الجماعي من ملف Excel / CSV</h1>
+            <p class="page-desc" data-i18n="bulkDesc">ارفع ملفاً يحتوي على أسماء المتدربين في العمود الأول — توليد شهادة A4 مستقلة لكل متدرب وتجميعها في ملف ZIP واحد.</p>
+          </div>
+          <button type="button" id="btnDownloadSample" class="btn btn-outline" data-i18n="btnDownloadSample">
+            ⬇ تحميل نموذج Excel/CSV فارغ
+          </button>
+        </div>
+
+        <div class="bulk-grid">
+          <!-- Left Config Column -->
+          <div>
+            <div class="card">
+              <div id="bulkDropzone" class="dropzone">
+                <div class="dropzone-icon">📊</div>
+                <div class="dropzone-title" data-i18n="dzTitle">اسحب ملف Excel أو CSV هنا، أو اضغط للاختيار</div>
+                <div class="dropzone-sub" data-i18n="dzSub">يدعم XLSX / XLS / CSV — يقرأ العمود الأول ويتجاهل الصفوف الفارغة ويدعم العربية والإنجليزية</div>
+              </div>
+              <div id="bulkFileInfo" style="margin-top:8px;font-size:12px;font-weight:700;color:var(--success)"></div>
+              <label class="toggle-row" style="margin-top:10px">
+                <span data-i18n="tglHasHeader">تجاهل الصف الأول (يحتوي على عنوان العمود)</span>
+                <input type="checkbox" id="bulkHasHeader" checked>
+              </label>
+            </div>
+
+            <div class="card">
+              <div class="field">
+                <label for="bulkProgramName" data-i18n="lblBulkProgram">اسم البرنامج التدريبي (يُطبق على جميع الشهادات)</label>
+                <input type="text" id="bulkProgramName" class="input" list="programsDatalist" placeholder="مثال: Full-Stack Web Development & AI">
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="bulkCertDate" data-i18n="lblBulkDate">تاريخ الشهادة</label>
+                  <input type="date" id="bulkCertDate" class="input">
+                </div>
+                <div class="field">
+                  <label for="bulkQuality">DPI</label>
+                  <select id="bulkQuality" class="select">
+                    <option value="150">150 DPI (Fast 100+)</option>
+                    <option value="180" selected>180 DPI (Balanced)</option>
+                    <option value="200">200 DPI (High Print)</option>
+                    <option value="300">300 DPI (Max PNG)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" id="btnStartBulk" class="btn btn-gold btn-block" disabled data-i18n="btnStartBulk">
+                توليد جميع الشهادات وتحميل ZIP
+              </button>
+              <button type="button" id="btnCancelBulk" class="btn btn-danger btn-block" style="display:none;margin-top:8px" data-i18n="btnCancelBulk">
+                إلغاء العملية
+              </button>
+
+              <!-- Progress -->
+              <div id="bulkProgressBox" class="progress-box" style="display:none">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--navy)">
+                  <span id="bulkProgressText">...</span>
+                  <span id="bulkProgressPct">0%</span>
+                </div>
+                <div class="progress-track"><div id="bulkProgressFill" class="progress-fill"></div></div>
+              </div>
+
+              <!-- Generation Report -->
+              <div id="bulkReportBox" class="progress-box" style="display:none">
+                <div style="font-weight:800;color:var(--navy);font-size:13px">📋 Generation Report / تقرير الإصدار</div>
+                <div class="report-grid">
+                  <div class="report-stat"><div class="num" id="repTotal">0</div><div style="font-size:10.5px;color:var(--muted)">Total</div></div>
+                  <div class="report-stat"><div class="num" style="color:var(--success)" id="repSuccess">0</div><div style="font-size:10.5px;color:var(--muted)">Succeeded</div></div>
+                  <div class="report-stat"><div class="num" style="color:var(--danger)" id="repFailed">0</div><div style="font-size:10.5px;color:var(--muted)">Failed</div></div>
+                  <div class="report-stat"><div class="num" id="repTime">0s</div><div style="font-size:10.5px;color:var(--muted)">Time</div></div>
+                </div>
+                <div id="bulkFailedList" style="display:none;margin-top:10px;font-size:12px;color:var(--danger);max-height:120px;overflow:auto"></div>
+                <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+                  <button type="button" id="btnRedownloadZip" class="btn btn-primary btn-sm" style="display:none" data-i18n="btnRedownloadZip">إعادة تحميل ZIP</button>
+                  <button type="button" id="btnDownloadFailedCsv" class="btn btn-danger btn-sm" style="display:none">Failed CSV</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Editable Preview List -->
+          <div class="card">
+            <div class="card-title">
+              <span>📋 قائمة المتدربين (<span id="bulkCountBadge">0</span>)</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <input type="text" id="bulkFilterInput" class="input" style="width:170px;padding:5px 9px;font-size:12px" placeholder="بحث / Filter...">
+                <button type="button" id="btnBulkAddRow" class="btn btn-outline btn-sm" data-i18n="btnAddRow">إضافة اسم يدوياً</button>
+                <button type="button" id="btnBulkRemoveDup" class="btn btn-outline btn-sm" data-i18n="btnRemoveDup">حذف المكرر</button>
+                <button type="button" id="btnBulkClear" class="btn btn-danger btn-sm" data-i18n="btnClearList">مسح القائمة</button>
+              </div>
+            </div>
+
+            <div id="bulkEmptyState" class="empty-state">
+              <div class="big">📂</div>
+              <div>لم يتم رفع قائمة أسماء بعد. ارفع ملف Excel / CSV أو أضف أسماء يدوياً لبدء الإصدار الجماعي.</div>
+            </div>
+
+            <div id="bulkTableWrap" class="table-wrap" style="display:none;max-height:580px;overflow:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Student Full Name (Click to Edit)</th>
+                    <th>Lang</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bulkTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: DASHBOARD ================= -->
+    <section id="view-dashboard" class="view">
+      <div class="page-wrap">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="dashTitle">لوحة التحكم وسجل الشهادات</h1>
+            <p class="page-desc" data-i18n="dashDesc">إحصائيات حقيقية مباشرة من الشهادات الصادرة، سجل الدفعات، وإدارة القوالب والهوية البصرية.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiTotal">إجمالي الشهادات الصادرة</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiPrograms">عدد البرامج التدريبية</div>
+            <div class="kpi-value" id="kpiPrograms">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiStudents">عدد المتدربين الفريدين</div>
+            <div class="kpi-value" id="kpiStudents">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiBatches">عمليات الإصدار الجماعي</div>
+            <div class="kpi-value" id="kpiBatches">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="secRecent">آخر الشهادات الصادرة</span>
+            <input type="text" id="dashSearchInput" class="input" style="width:260px;padding:6px 10px;font-size:12.5px" placeholder="بحث بالاسم، الرقم، أو البرنامج...">
+          </div>
+          <div id="dashRecentEmpty" class="empty-state">
+            <div class="big">🎓</div>
+            <div>لا توجد شهادات صادرة بعد — ابدأ بإصدار شهادة من الاستوديو أو دفعة من ملف Excel.</div>
+          </div>
+          <div class="table-wrap" style="display:none">
+            <table>
+              <thead>
+                <tr>
+                  <th>Certificate ID</th>
+                  <th>Student Name</th>
+                  <th>Program</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dashRecentBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:start">
+          <div class="card">
+            <div class="card-title" data-i18n="secCustomTpls">القوالب المخصصة المحفوظة</div>
+            <div id="dashTemplatesList"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" data-i18n="secIdentity">الهوية البصرية واللوجو الحالي</div>
+            <div class="logo-preview-wrap" style="height:105px">
+              <img id="dashLogoImg" alt="Active Logo">
+            </div>
+            <div id="dashLogoInfo" style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:10px"></div>
+            <div class="grid-2">
+              <button type="button" id="dashBtnUploadLogo" class="btn btn-primary btn-sm" data-i18n="btnUploadLogo">رفع لوجو جديد</button>
+              <button type="button" id="dashBtnResetLogo" class="btn btn-outline btn-sm" data-i18n="btnResetLogo">استعادة الأصل</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" data-i18n="secBatches">سجل عمليات الإصدار الجماعي</div>
+          <div id="dashBatchesEmpty" class="empty-state" style="padding:20px">لا توجد دفعات إصدار جماعي مسجلة بعد.</div>
+          <div class="table-wrap" style="display:none">
+            <table>
+              <thead>
+                <tr>
+                  <th>Batch ID</th>
+                  <th>Program</th>
+                  <th>Total</th>
+                  <th>Succeeded</th>
+                  <th>Failed</th>
+                  <th>Date &amp; Time</th>
+                </tr>
+              </thead>
+              <tbody id="dashBatchesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: VERIFICATION ================= -->
+    <section id="view-verify" class="view">
+      <div class="page-wrap" style="max-width:900px">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="verifyTitle">التحقق من صحة الشهادات</h1>
+            <p class="page-desc" data-i18n="verifyDesc">ابحث برقم الشهادة الفريد (Certificate ID) أو اسم المتدرب للتحقق من البيانات والحالة وإعادة التحميل.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="input-row">
+            <input type="text" id="verifySearchInput" class="input" style="font-size:15px;padding:12px 14px" data-i18n-ph="phVerifySearch" placeholder="أدخل رقم الشهادة أو اسم المتدرب...">
+            <button type="button" id="btnVerifySearch" class="btn btn-gold" style="padding:12px 24px" data-i18n="btnVerifySearch">بحث وتحقق</button>
+          </div>
+          <div id="verifyResultArea"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 5: SETTINGS & BACKUP ================= -->
+    <section id="view-settings" class="view">
+      <div class="page-wrap" style="max-width:860px">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="settingsTitle">الإعدادات والنسخ الاحتياطي</h1>
+            <p class="page-desc" data-i18n="settingsDesc">تخصيص نمط ترقيم الشهادات الفريدة، جودة التصدير الافتراضية، وحفظ أو استعادة قاعدة البيانات الكاملة.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">ترقيم الشهادات وجودة التصدير</div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="setIdPrefix">بادئة رقم الشهادة (Prefix)</label>
+              <input type="text" id="setIdPrefix" class="input" dir="ltr" value="PCIS">
+            </div>
+            <div class="field">
+              <label for="setNextSeq">الرقم التسلسلي التالي</label>
+              <input type="number" id="setNextSeq" class="input" min="1" value="1">
+            </div>
+            <div class="field">
+              <label for="setDefaultDpi">الدقة الافتراضية</label>
+              <select id="setDefaultDpi" class="select">
+                <option value="200">200 DPI (Recommended)</option>
+                <option value="300">300 DPI (Print Master)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" id="btnSaveSettings" class="btn btn-primary">حفظ الإعدادات</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">النسخ الاحتياطي وإدارة قاعدة البيانات</div>
+          <p style="font-size:13px;color:var(--muted);margin-top:0">
+            يتم تخزين جميع الشهادات والقوالب المخصصة واللوجو محلياً داخل المتصفح (IndexedDB). يمكنك تصدير نسخة احتياطية JSON في أي وقت ونقلها لأي جهاز آخر.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="button" id="btnExportBackup" class="btn btn-gold">⬇ تصدير نسخة احتياطية JSON</button>
+            <button type="button" id="btnImportBackup" class="btn btn-outline">⬆ استعادة نسخة احتياطية JSON</button>
+            <button type="button" id="btnClearRegistry" class="btn btn-danger">مسح جميع الشهادات الصادرة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <b id="modalTitle" style="color:var(--navy)">Certificate Preview</b>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="modalBtnPdf" class="btn btn-primary btn-sm">Download PDF</button>
+          <button type="button" id="btnCloseModal" class="btn btn-outline btn-sm">✕</button>
+        </div>
+      </div>
+      <canvas id="modalPreviewCanvas" width="1050" height="1485"></canvas>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+</body>
+</html>
